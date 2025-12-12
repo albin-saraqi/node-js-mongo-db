@@ -1,0 +1,22 @@
+# Docker Compose file for MongoDB
+# This makes it easy to run MongoDB in Docker
+
+version: "3.8"
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017" # MongoDB default port
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - mongodb_data:/data/db
+      # Optional: Mount seed script to auto-run on startup
+      # - ./seed.js:/docker-entrypoint-initdb.d/seed.js:ro
+
+volumes:
+  mongodb_data:
