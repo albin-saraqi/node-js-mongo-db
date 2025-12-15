@@ -206,7 +206,7 @@ const options = {
       },
     },
   },
-  apis: ["./server.js", "./routes/auth.js"], // Path to the API files
+  apis: ["./server.js", "./routes/*.js"], // Path to the API files
 };
 
 const swaggerSpec = swaggerJsdoc(options);

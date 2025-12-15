@@ -1,23 +1,15 @@
 /**
  * Authentication Routes
- * 
+ *
  * Handles user registration and login with JWT token generation
  */
 
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const { getDb } = require("../config/database");
 
 const router = express.Router();
-
-/**
- * Get database instance from server
- * This will be set by the server.js file
- */
-let db;
-const setDb = (database) => {
-  db = database;
-};
 
 /**
  * @swagger
@@ -82,6 +74,7 @@ const setDb = (database) => {
  */
 router.post("/register", async (req, res) => {
   try {
+    const db = getDb();
     const { name, email, password } = req.body;
 
     // Validation
@@ -208,6 +201,7 @@ router.post("/register", async (req, res) => {
  */
 router.post("/login", async (req, res) => {
   try {
+    const db = getDb();
     const { email, password } = req.body;
 
     // Validation
@@ -269,5 +263,4 @@ router.post("/login", async (req, res) => {
   }
 });
 
-module.exports = { router, setDb };
-
+module.exports = router;
