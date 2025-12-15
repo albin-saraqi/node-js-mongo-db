@@ -69,6 +69,14 @@ npm start
   - Body: `{ "email": "john@example.com", "password": "securePassword123" }`
   - Returns: JWT token and user data
   - Use the token in subsequent requests: `Authorization: Bearer <token>`
+- `POST /api/auth/forgot-password` - Request password reset token
+  - Body: `{ "email": "john@example.com" }`
+  - Returns: Reset token (use this token with reset-password endpoint)
+  - Token expires in 1 hour
+- `POST /api/auth/reset-password` - Reset password using reset token
+  - Body: `{ "resetToken": "token-from-forgot-password", "newPassword": "newSecurePassword123" }`
+  - Returns: Success message
+  - Note: Token must be valid and not expired
 
 ### Users (Protected - requires authentication)
 
