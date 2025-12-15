@@ -30,6 +30,10 @@ const options = {
     ],
     tags: [
       {
+        name: "Authentication",
+        description: "User authentication endpoints (register, login)",
+      },
+      {
         name: "Users",
         description: "User management endpoints",
       },
@@ -194,7 +198,7 @@ const options = {
       },
     },
   },
-  apis: ["./server.js"], // Path to the API files
+  apis: ["./server.js", "./routes/auth.js"], // Path to the API files
 };
 
 const swaggerSpec = swaggerJsdoc(options);

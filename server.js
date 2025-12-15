@@ -1,7 +1,12 @@
 /**
  * Express.js Server with MongoDB
  *
- * This server provides GET endpoints to retrieve data from MongoDB collections:
+ * This server provides endpoints for authentication and data retrieval:
+ * Authentication:
+ * - POST /api/auth/register - Register a new user
+ * - POST /api/auth/login - Login and get JWT token
+ *
+ * Data endpoints:
  * - GET /api/users - Get all users
  * - GET /api/users/:id - Get a specific user
  * - GET /api/posts - Get all posts
@@ -18,6 +23,7 @@ const cors = require("cors");
 const { MongoClient, ObjectId } = require("mongodb");
 const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./swagger.config");
+const { router: authRouter, setDb: setAuthDb } = require("./routes/auth");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -25,6 +31,14 @@ const PORT = process.env.PORT || 3000;
 // MongoDB connection string
 const MONGODB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017";
 const DB_NAME = process.env.DB_NAME || "myAppDB";
+
+// JWT Secret validation
+if (!process.env.JWT_SECRET) {
+  console.error("✗ JWT_SECRET environment variable is required");
+  console.error("  Please set JWT_SECRET in your .env file");
+  console.error("  Example: JWT_SECRET=your-secret-key-here");
+  process.exit(1);
+}
 
 // Middleware
 app.use(cors()); // Enable CORS for all routes
@@ -42,11 +56,20 @@ async function connectToMongoDB() {
     await client.connect();
     db = client.db(DB_NAME);
     console.log(`✓ Connected to MongoDB: ${DB_NAME}`);
+
+    // Set database instance for auth routes
+    setAuthDb(db);
   } catch (error) {
     console.error("✗ MongoDB connection error:", error);
     process.exit(1);
   }
 }
+
+// ============================================================================
+// AUTHENTICATION ROUTES
+// ============================================================================
+
+app.use("/api/auth", authRouter);
 
 // ============================================================================
 // USERS ROUTES
@@ -805,20 +828,8 @@ async function startServer() {
       `\n📚 Swagger Documentation: http://localhost:${PORT}/api-docs`
     );
     console.log(
-      `   Or visit: http://localhost:${PORT}/api (redirects to Swagger)`
+      `   Or visit: http://localhost:${PORT}/api (redirects to Swagger)\n`
     );
-    console.log(`\n💡 To share with others, use: ./share-api.sh`);
-    console.log(`   Or see SHARE_API.md for instructions\n`);
-    console.log(`✓ Available endpoints:`);
-    console.log(`    GET /api/users`);
-    console.log(`    GET /api/users/:id`);
-    console.log(`    GET /api/users/:id/posts`);
-    console.log(`    GET /api/posts`);
-    console.log(`    GET /api/posts/:id`);
-    console.log(`    GET /api/posts/:id/comments`);
-    console.log(`    GET /api/posts/:id/full`);
-    console.log(`    GET /api/comments`);
-    console.log(`    GET /api/comments/:id`);
   });
 }
 
