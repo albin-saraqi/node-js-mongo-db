@@ -1,6 +1,6 @@
 /**
  * Swagger/OpenAPI Configuration
- * 
+ *
  * This file configures Swagger documentation for the API
  */
 
@@ -51,6 +51,14 @@ const options = {
       },
     ],
     components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: "http",
+          scheme: "bearer",
+          bearerFormat: "JWT",
+          description: "Enter JWT token obtained from /api/auth/login",
+        },
+      },
       schemas: {
         User: {
           type: "object",
@@ -204,4 +212,3 @@ const options = {
 const swaggerSpec = swaggerJsdoc(options);
 
 module.exports = swaggerSpec;
-

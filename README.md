@@ -29,9 +29,23 @@ openssl rand -base64 32
 
 ### 3. Seed the Database
 
+**Option 1: Using Node.js (Recommended - includes password hashing):**
+
+```bash
+npm run seed
+```
+
+**Option 2: Using MongoDB shell (legacy - no passwords):**
+
 ```bash
 mongosh "mongodb://localhost:27017" < seed.js
 ```
+
+**Test Credentials (after seeding with Node.js):**
+
+- Admin: `alice@example.com` / `securePassword123`
+- User: `bob@example.com` / `password123`
+- User: `charlie@example.com` / `password123`
 
 ### 4. Start the Server
 
@@ -56,23 +70,49 @@ npm start
   - Returns: JWT token and user data
   - Use the token in subsequent requests: `Authorization: Bearer <token>`
 
-### Users
+### Users (Protected - requires authentication)
 
 - `GET /api/users` - Get all users
 - `GET /api/users/:id` - Get user by ID
 - `GET /api/users/:id/posts` - Get posts by user
+- `PUT /api/users/:id/role` - Update user role (admin only)
+  - Body: `{ "role": "admin" }` or `{ "role": "user" }`
+  - Requires: Admin authentication
+- `DELETE /api/users/:id` - Delete a user (admin only)
+  - Requires: Admin authentication
 
 ### Posts
 
+**Public endpoints (no authentication required):**
+
 - `GET /api/posts` - Get all posts
 - `GET /api/posts/:id` - Get post by ID
+
+**Protected endpoints (require authentication):**
+
 - `GET /api/posts/:id/comments` - Get comments for a post
 - `GET /api/posts/:id/full` - Get post with author and comments
+- `POST /api/posts` - Create a new post
+  - Body: `{ "title": "Post Title", "content": "Post content" }`
+  - Requires: Authentication token
+- `PUT /api/posts/:id` - Update a post
+  - Body: `{ "title": "Updated Title", "content": "Updated content" }`
+  - Requires: Authentication token + ownership
+- `DELETE /api/posts/:id` - Delete a post
+  - Requires: Authentication token + ownership
 
-### Comments
+### Comments (Protected - requires authentication)
 
 - `GET /api/comments` - Get all comments
 - `GET /api/comments/:id` - Get comment by ID
+- `POST /api/comments` - Create a new comment
+  - Body: `{ "postId": "post-id", "content": "Comment content" }`
+  - Requires: Authentication token
+- `PUT /api/comments/:id` - Update a comment
+  - Body: `{ "content": "Updated comment" }`
+  - Requires: Authentication token + ownership
+- `DELETE /api/comments/:id` - Delete a comment
+  - Requires: Authentication token + ownership
 
 ## Database
 
